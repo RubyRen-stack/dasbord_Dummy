@@ -1074,6 +1074,10 @@
     }
 
     /* Mobile Horizontal Dashboard Menu Tab Bar */
+    .mobile-dash-tabs-wrap {
+      display: none;
+    }
+
     .mobile-dash-tabs {
       display: none;
       position: sticky;
@@ -1086,6 +1090,15 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+    }
+
+    /* Mobile-only UI helpers: strictly hidden on desktop (>640px) */
+    .mobile-topbar-auth-btn,
+    .mobile-drawer-footer,
+    .mobile-filter-row,
+    .mobile-admin-fab,
+    .mobile-sheet-backdrop {
+      display: none;
     }
 
     .mobile-dash-tabs::-webkit-scrollbar { display: none; }
@@ -2436,18 +2449,25 @@
     }
 
     @media (max-width: 640px) {
+      html, body {
+        overflow-x: clip;
+        max-width: 100%;
+      }
+
+      /* 1. LANDING PAGE (HP) */
       .landing-nav-inner { padding: 0 var(--sp-4); }
       .landing-body { padding: 4px var(--sp-4); gap: 8px; }
       .landing-nav-links, .landing-nav-actions .btn-desktop-only { display: none; }
-      .hamburger-btn { display: inline-flex; }
+      .hamburger-btn { display: inline-flex; width: 40px; height: 40px; }
 
       .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; }
       .hero-title { font-size: clamp(20px, 5.4vw, 26px); margin-bottom: 6px; }
       .hero-subtitle-wrap { margin-bottom: 10px; }
       .hero-subtitle { font-size: 12px; -webkit-line-clamp: 2; line-clamp: 2; }
-      .hero-cta-group { width: 100%; gap: 8px; flex-wrap: nowrap; }
-      .hero-cta-item { flex: 1; }
-      .hero-cta-group .btn { width: 100%; padding: 9px 10px; font-size: 12px; }
+      .hero-cta-group { width: 100%; gap: 0; flex-wrap: nowrap; justify-content: center; }
+      .hero-cta-secondary { display: none !important; }
+      .hero-cta-primary { width: 100%; max-width: 320px; flex: 0 1 320px; }
+      .hero-cta-primary .btn { width: 100%; height: 48px; padding: 0 20px; font-size: 14px; font-weight: 700; }
 
       .float-stat-card { padding: 7px 10px; gap: 8px; }
       .float-stat-value { font-size: 15px; }
@@ -2487,39 +2507,531 @@
       .feature-card-desc { font-size: 11px; -webkit-line-clamp: 2; line-clamp: 2; }
       .carousel-dots { display: flex; }
 
-      /* Mobile App Shell */
+      /* 2. HEADER DASHBOARD & DRAWER HAMBURGER (HP) */
       .app-sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; }
       .app-sidebar.mobile-open { transform: translateX(0); }
       .app-shell.sidebar-collapsed .sidebar-brand .brand-name,
       .app-shell.sidebar-collapsed .sidebar-link span,
       .app-shell.sidebar-collapsed .sidebar-group-label { display: inline-flex; }
-      .app-shell.sidebar-collapsed .sidebar-link { justify-content: flex-start; padding: 9px 12px; }
-      .app-main, .app-shell.sidebar-collapsed .app-main { margin-left: 0; }
-      .app-topbar { padding: 0 var(--sp-3); }
-      .app-content { padding: var(--sp-3); }
-      .card { padding: var(--sp-4); }
-      .mobile-dash-tabs.is-dashboard-route { display: flex; }
+      .app-shell.sidebar-collapsed .sidebar-link { justify-content: flex-start; padding: 10px 12px; min-height: 40px; }
+      .sidebar-footer { display: none; }
+      .mobile-drawer-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px;
+        border-top: 1px solid var(--white-12);
+        background: rgba(10, 42, 102, 0.35);
+      }
+      .mobile-drawer-badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .mobile-drawer-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--white-12);
+        color: var(--white);
+        border: 1px solid var(--white-20);
+      }
+      .mobile-drawer-pill.is-admin {
+        background: var(--white);
+        color: var(--blue-900);
+        border-color: var(--white);
+      }
+      .mobile-drawer-logout-btn {
+        width: 100%;
+        min-height: 40px;
+        justify-content: center;
+        background: var(--white-12);
+        color: var(--white);
+        border: 1px solid var(--white-20);
+        border-radius: var(--radius-pill);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
 
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .kpi-card { padding: 12px; }
-      .kpi-value { font-size: 20px; }
+      .app-main, .app-shell.sidebar-collapsed .app-main { margin-left: 0; max-width: 100%; }
+
+      .app-topbar {
+        height: 56px;
+        padding: 0 16px;
+        gap: 8px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .topbar-left {
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+      }
+      .topbar-title {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.25;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .topbar-right {
+        gap: 0;
+        flex-shrink: 0;
+      }
+      .topbar-right .desktop-topbar-item {
+        display: none !important;
+      }
+      .mobile-topbar-auth-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--blue-700-18);
+        background: var(--white);
+        color: var(--blue-900);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .mobile-topbar-auth-btn.is-admin {
+        background: var(--blue-100);
+        border-color: var(--blue-500);
+        color: var(--blue-700);
+      }
+      .mobile-topbar-auth-btn .admin-active-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--blue-500);
+        border: 1.5px solid var(--white);
+      }
+
+      /* 3. TAB MENU DASHBOARD (HP) */
+      .mobile-dash-tabs-wrap.is-dashboard-route {
+        display: block;
+        position: sticky;
+        top: 56px;
+        z-index: 45;
+        height: 48px;
+        background: var(--white);
+        border-bottom: 1px solid var(--blue-700-12);
+      }
+      .mobile-dash-tabs-wrap.is-dashboard-route::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 34px;
+        pointer-events: none;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--white) 88%);
+        z-index: 2;
+      }
+      .mobile-dash-tabs-wrap.is-dashboard-route .mobile-dash-tabs {
+        display: flex;
+        position: static;
+        top: auto;
+        height: 48px;
+        padding: 0 28px 0 16px;
+        align-items: center;
+        gap: 8px;
+        border-bottom: none;
+        background: transparent;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .mobile-dash-tab {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: var(--radius-pill);
+        background: var(--white);
+        border: 1px solid var(--blue-100);
+        color: var(--blue-900);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        gap: 6px;
+        scroll-snap-align: center;
+      }
+      .mobile-dash-tab svg, .mobile-dash-tab i {
+        width: 16px !important;
+        height: 16px !important;
+        flex-shrink: 0;
+      }
+      .mobile-dash-tab.active {
+        background: var(--blue-900);
+        color: var(--white);
+        border-color: var(--blue-900);
+      }
+
+      /* 4. FILTER BUTTON & BOTTOM SHEET (HP) */
+      .filter-bar {
+        display: none !important;
+      }
+      .mobile-filter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .mobile-filter-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-pill);
+        border: 1.5px solid var(--blue-700-18);
+        background: var(--white);
+        color: var(--blue-900);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+      }
+      .mobile-filter-trigger.has-active {
+        background: var(--blue-100);
+        border-color: var(--blue-500);
+        color: var(--blue-700);
+      }
+      .mobile-filter-clear-inline {
+        min-height: 40px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+
+      /* Reusable Mobile Bottom Sheet (Filter & Admin Actions) */
+      .mobile-sheet-backdrop {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        background: rgba(10, 42, 102, 0.48);
+        backdrop-filter: blur(3px);
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .mobile-sheet-backdrop.hidden {
+        display: none;
+      }
+      .mobile-sheet-panel {
+        width: 100%;
+        max-height: 85dvh;
+        background: var(--white);
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -10px 32px rgba(10, 42, 102, 0.22);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: transform 180ms ease;
+      }
+      .mobile-sheet-handle-zone {
+        padding: 10px 16px 4px;
+        display: flex;
+        justify-content: center;
+        touch-action: none;
+        cursor: grab;
+      }
+      .mobile-sheet-handle {
+        width: 40px;
+        height: 4px;
+        border-radius: var(--radius-pill);
+        background: var(--blue-300);
+      }
+      .mobile-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 16px 12px;
+        border-bottom: 1px solid var(--blue-700-12);
+      }
+      .mobile-sheet-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--blue-900);
+      }
+      .mobile-sheet-close {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--blue-700-12);
+        background: var(--white);
+        color: var(--blue-900);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .mobile-sheet-body {
+        padding: 14px 16px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .mobile-sheet-body .form-control {
+        min-height: 42px;
+        font-size: 14px;
+      }
+      .mobile-sheet-footer {
+        display: flex;
+        gap: 10px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--blue-700-12);
+        background: var(--blue-100-65);
+      }
+      .mobile-sheet-footer .btn {
+        flex: 1;
+        min-height: 44px;
+        font-size: 13px;
+      }
+      .mobile-sheet-action-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .mobile-sheet-action-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid var(--blue-700-12);
+        background: var(--white);
+        color: var(--blue-900);
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+      }
+      .mobile-sheet-action-btn.is-active {
+        background: var(--blue-900);
+        border-color: var(--blue-900);
+        color: var(--white);
+      }
+      .mobile-sheet-action-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      /* 7. JARAK & KEPADATAN UMUM (HP) */
+      .app-content {
+        padding: 12px;
+        font-size: 13px;
+      }
+      .card {
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .card-title { font-size: 15px; }
+      .card-subtitle { font-size: 12px; }
+      .menu-page-header {
+        margin-bottom: 12px;
+        gap: 8px;
+      }
+      .menu-page-header h2 {
+        font-size: 18px !important;
+        line-height: 1.3;
+      }
+      .menu-page-header p {
+        font-size: 12px !important;
+      }
+
+      /* 5. KARTU KPI & WIDGETS (HP) — TANPA RUANG KOSONG BUATAN */
+      .widgets-grid {
+        gap: 12px;
+        align-items: stretch;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+      }
+      .kpi-card {
+        padding: 14px;
+        gap: 6px;
+        min-height: 0;
+        justify-content: flex-start;
+      }
+      .widget-card {
+        padding: 14px;
+        gap: 10px;
+        min-height: 0;
+        justify-content: flex-start;
+      }
+      .widget-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      /* Fix root cause: prevent flex-basis:160px from becoming 160px height in column layout! */
+      .widget-title-group {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+      .widget-title {
+        font-size: 15px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .widget-desc {
+        font-size: 12px;
+        margin-top: 2px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .widget-actions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .widget-actions .btn {
+        min-height: 40px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .widget-body {
+        flex: 0 0 auto;
+      }
+
+      /* KPI Widget Card Compact Flow on Mobile */
+      .widget-card.widget-type-kpi {
+        padding: 14px;
+        gap: 8px;
+        justify-content: flex-start;
+        min-height: 0;
+      }
+      .widget-card.widget-type-kpi .widget-header {
+        gap: 4px;
+      }
+      .widget-card.widget-type-kpi .widget-title-row {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .widget-card.widget-type-kpi .kpi-icon {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 9px !important;
+        flex-shrink: 0;
+      }
+      .widget-card.widget-type-kpi .widget-title {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.25;
+        flex: 1;
+        min-width: 0;
+      }
+      .widget-card.widget-type-kpi .widget-desc {
+        font-size: 11px;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+      .widget-card.widget-type-kpi .widget-desc.mobile-desc-redundant {
+        display: none;
+      }
+      .kpi-value {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+      .kpi-meta {
+        font-size: 11px;
+        margin-top: 3px !important;
+      }
+      .safety-days-big {
+        font-size: 38px;
+      }
+
+      /* 6. GRAFIK (HP) — TANPA AREA KOSONG DI ATAS BATANG */
+      .chart-box, .chart-box.sm, .chart-box.md, .chart-box.lg, .chart-box.xl {
+        margin-top: 0;
+        padding-top: 0;
+        height: 240px;
+      }
+      .area-totals-row {
+        margin-top: 10px;
+        padding-top: 10px;
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .form-row, .detail-grid { grid-template-columns: 1fr; }
       .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .widget-card { padding: 14px; }
-      .widget-header { flex-direction: column; align-items: stretch; }
-      .widget-actions { width: 100%; justify-content: flex-start; }
+      .dashboard-grid-2, .dashboard-grid-3, .timeline-grid { gap: 12px; margin-top: 12px; }
 
-      /* Mobile Card-List Tables */
+      /* 8. HEATMAP STICKY LEADER + TABEL KARTU + FAB ADMIN (HP) */
+      .heatmap-wrap {
+        -webkit-overflow-scrolling: touch;
+      }
+      .heatmap-table {
+        font-size: 11px;
+      }
+      .heatmap-table th, .heatmap-table td {
+        padding: 7px 5px;
+      }
+      .heatmap-table th.sticky-col, .heatmap-table td.sticky-col {
+        position: sticky;
+        left: 0;
+        min-width: 116px;
+        max-width: 132px;
+        padding-left: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        z-index: 3;
+        box-shadow: 3px 0 8px rgba(11, 61, 145, 0.08);
+      }
+
+      /* Mobile Card-List Tables: Bold name on top, label:value pairs below, actions at top-right */
+      .table-toolbar { gap: 8px; }
+      .table-search-wrap { width: 100%; }
+      .table-search-wrap .form-control { min-height: 40px; font-size: 13px; }
+      .table-responsive { overflow-x: visible; }
       .data-table.mobile-cards thead { display: none; }
       .data-table.mobile-cards, .data-table.mobile-cards tbody, .data-table.mobile-cards tr, .data-table.mobile-cards td {
         display: block;
         width: 100%;
       }
       .data-table.mobile-cards tr {
+        position: relative;
         background: var(--white);
         border: 1px solid var(--blue-700-12);
-        border-radius: var(--radius-md);
-        padding: 10px 12px;
+        border-radius: 14px;
+        padding: 12px 14px;
         margin-bottom: 10px;
         box-shadow: var(--shadow-sm);
       }
@@ -2528,22 +3040,118 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 5px 0;
+        padding: 4px 0;
         border-bottom: 1px solid var(--blue-700-08);
         text-align: right;
+        font-size: 12.5px;
       }
       .data-table.mobile-cards td:last-child { border-bottom: none; padding-bottom: 0; }
       .data-table.mobile-cards td::before {
         content: attr(data-label);
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 600;
         color: var(--blue-900-55);
         text-align: left;
         flex-shrink: 0;
       }
+      .data-table.mobile-cards td.mobile-card-title-cell {
+        justify-content: flex-start;
+        text-align: left;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--blue-900);
+        padding: 0 0 8px 0;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--blue-700-12);
+      }
+      .data-table.mobile-cards tr.has-card-actions td.mobile-card-title-cell {
+        padding-right: 118px;
+        min-height: 40px;
+      }
+      .data-table.mobile-cards td.mobile-card-title-cell::before {
+        display: none;
+      }
+      .data-table.mobile-cards td.mobile-card-actions-cell {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: auto;
+        padding: 0;
+        border-bottom: none;
+        justify-content: flex-end;
+      }
+      .data-table.mobile-cards td.mobile-card-actions-cell::before {
+        display: none;
+      }
+      .data-table.mobile-cards td.mobile-card-actions-cell .table-actions {
+        gap: 4px;
+      }
+      .data-table.mobile-cards td.mobile-card-actions-cell .btn {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
 
-      .admin-toolbar { left: 10px; right: 10px; bottom: 10px; max-width: none; }
+      /* Minimum 40x40 touch targets for interactive controls */
+      .btn:not(.btn-trash-overlay):not(.float-edit-trigger) {
+        min-height: 40px;
+      }
+      .btn-icon {
+        min-width: 40px;
+        min-height: 40px;
+      }
+      .table-pagination {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .pagination-btns {
+        justify-content: space-between;
+      }
+      .pagination-btns .btn {
+        min-height: 40px;
+        padding: 0 14px;
+      }
+
+      /* Admin Toolbar collapsed to 52px Floating FAB on Mobile */
+      .admin-toolbar {
+        display: none !important;
+      }
+      .mobile-admin-fab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        z-index: 125;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid var(--blue-500);
+        background: var(--blue-900);
+        color: var(--white);
+        box-shadow: 0 10px 26px rgba(10, 42, 102, 0.34);
+        cursor: pointer;
+      }
+      .mobile-admin-fab.hidden {
+        display: none;
+      }
+      .mobile-admin-fab .fab-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--blue-300);
+        border: 2px solid var(--blue-900);
+      }
+      .mobile-admin-fab.edit-on {
+        background: var(--blue-500);
+        border-color: var(--white);
+      }
     }
 
     @media (max-height: 700px) and (max-width: 640px) {
@@ -2583,6 +3191,7 @@
           <span>Ciutkan Menu</span>
         </button>
       </div>
+      <div id="mobile-drawer-footer" class="mobile-drawer-footer"></div>
     </aside>
     <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
@@ -2590,15 +3199,17 @@
       <header class="app-topbar">
         <div class="topbar-left">
           <button type="button" class="hamburger-btn" id="btn-mobile-sidebar" aria-label="Buka menu navigasi">
-            <i data-lucide="menu" style="width:18px;height:18px;"></i>
+            <i data-lucide="menu" style="width:20px;height:20px;"></i>
           </button>
           <h1 id="topbar-page-title" class="topbar-title">Dashboard Safety Bonding</h1>
         </div>
         <div class="topbar-right" id="topbar-right"></div>
       </header>
 
-      <!-- Mobile Horizontal Dashboard Tabs -->
-      <nav id="mobile-dash-tabs" class="mobile-dash-tabs" aria-label="Menu Dashboard"></nav>
+      <!-- Mobile Horizontal Dashboard Tabs (Sticky + Right Fade) -->
+      <div id="mobile-dash-tabs-wrap" class="mobile-dash-tabs-wrap">
+        <nav id="mobile-dash-tabs" class="mobile-dash-tabs" aria-label="Menu Dashboard"></nav>
+      </div>
 
       <main class="app-content">
         <section id="page-dashboard" class="page-section hidden" data-route="/dashboard"></section>
@@ -2609,8 +3220,12 @@
     </div>
   </div>
 
-  <!-- FLOATING ADMIN TOOLBAR -->
+  <!-- FLOATING ADMIN TOOLBAR (Desktop) & FAB (Mobile) -->
   <div id="admin-toolbar" class="admin-toolbar hidden" role="region" aria-label="Toolbar Admin"></div>
+  <button type="button" id="mobile-admin-fab" class="mobile-admin-fab hidden" aria-label="Buka menu aksi Admin" title="Menu Admin"></button>
+
+  <!-- MOBILE BOTTOM SHEET ROOT (Filter & Admin Actions) -->
+  <div id="mobile-sheet-root" class="mobile-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-sheet-title"></div>
 
   <!-- MODAL ROOT -->
   <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title-el"></div>
@@ -4283,7 +4898,79 @@
         `;
       }
 
-      // Reusable: renderFilterBar
+      // Mobile viewport helper (all mobile JS behavior gated strictly to <= 640px)
+      const MOBILE_MQ = window.matchMedia('(max-width: 640px)');
+      function isMobileViewport() {
+        return MOBILE_MQ.matches;
+      }
+
+      // Reusable Mobile Bottom Sheet (swipe-down, X button, tap backdrop, Escape)
+      function closeMobileBottomSheet() {
+        const root = document.getElementById('mobile-sheet-root');
+        if (!root) return;
+        root.classList.add('hidden');
+        root.innerHTML = '';
+      }
+
+      function openMobileBottomSheet({ title = '', bodyHtml = '', footerHtml = '' }) {
+        const root = document.getElementById('mobile-sheet-root');
+        if (!root) return;
+        root.innerHTML = `
+          <div class="mobile-sheet-panel" id="mobile-sheet-panel">
+            <div class="mobile-sheet-handle-zone" id="mobile-sheet-drag-zone" aria-hidden="true">
+              <div class="mobile-sheet-handle"></div>
+            </div>
+            <div class="mobile-sheet-head">
+              <h3 class="mobile-sheet-title" id="mobile-sheet-title">${escapeHTML(title)}</h3>
+              <button type="button" class="mobile-sheet-close" id="mobile-sheet-close-btn" aria-label="Tutup">
+                <i data-lucide="x" style="width:18px;height:18px;"></i>
+              </button>
+            </div>
+            <div class="mobile-sheet-body">${bodyHtml}</div>
+            ${footerHtml ? `<div class="mobile-sheet-footer">${footerHtml}</div>` : ''}
+          </div>
+        `;
+        root.classList.remove('hidden');
+        refreshIcons();
+
+        document.getElementById('mobile-sheet-close-btn')?.addEventListener('click', closeMobileBottomSheet);
+        root.onclick = (e) => { if (e.target === root) closeMobileBottomSheet(); };
+
+        // Swipe-down gesture to close
+        const panel = document.getElementById('mobile-sheet-panel');
+        const dragZone = document.getElementById('mobile-sheet-drag-zone');
+        if (panel && dragZone) {
+          let startY = 0;
+          let deltaY = 0;
+          dragZone.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            deltaY = 0;
+            panel.style.transition = 'none';
+          }, { passive: true });
+          dragZone.addEventListener('touchmove', (e) => {
+            deltaY = Math.max(0, e.touches[0].clientY - startY);
+            panel.style.transform = `translateY(${deltaY}px)`;
+          }, { passive: true });
+          dragZone.addEventListener('touchend', () => {
+            panel.style.transition = 'transform 180ms ease';
+            if (deltaY > 70) {
+              panel.style.transform = 'translateY(100%)';
+              window.setTimeout(closeMobileBottomSheet, 170);
+            } else {
+              panel.style.transform = 'translateY(0)';
+            }
+          });
+        }
+      }
+
+      function countActiveFilters(items = []) {
+        return items.reduce((acc, it) => {
+          if (it.type === 'search') return acc + (String(it.value || '').trim() ? 1 : 0);
+          return acc + (it.value && String(it.value) !== 'all' ? 1 : 0);
+        }, 0);
+      }
+
+      // Reusable: renderFilterBar (Desktop unchanged + Mobile Filter Trigger)
       function renderFilterBar({ id, items = [], resetBtnId = '' }) {
         const fieldsHtml = items.map((item) => {
           if (item.type === 'search') {
@@ -4305,6 +4992,10 @@
           `;
         }).join('');
 
+        const activeCount = countActiveFilters(items);
+        const mobileTriggerId = `${id}-mobile-btn`;
+        const mobileQuickResetId = `${id}-mobile-reset`;
+
         return `
           <div class="filter-bar" id="${escapeHTML(id)}">
             ${fieldsHtml}
@@ -4316,7 +5007,66 @@
               </div>
             ` : ''}
           </div>
+          <div class="mobile-filter-row" data-mobile-filter-for="${escapeHTML(id)}">
+            <button type="button" class="mobile-filter-trigger ${activeCount > 0 ? 'has-active' : ''}" id="${escapeHTML(mobileTriggerId)}" aria-label="Buka filter data">
+              <i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i>
+              <span>${activeCount > 0 ? `Filter (${activeCount})` : 'Filter'}</span>
+            </button>
+            ${activeCount > 0 && resetBtnId ? `
+              <button type="button" class="btn btn-ghost btn-xs mobile-filter-clear-inline" id="${escapeHTML(mobileQuickResetId)}">
+                <i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Reset
+              </button>
+            ` : ''}
+          </div>
         `;
+      }
+
+      function bindMobileFilterSheet({ barId, title = 'Filter Data', items = [], onApply = () => {}, onReset = () => {} }) {
+        document.getElementById(`${barId}-mobile-reset`)?.addEventListener('click', onReset);
+        document.getElementById(`${barId}-mobile-btn`)?.addEventListener('click', () => {
+          const bodyHtml = items.map((item, idx) => {
+            const sid = `msf-${barId}-${idx}`;
+            if (item.type === 'search') {
+              return `
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" for="${escapeHTML(sid)}">${escapeHTML(item.label)}</label>
+                  <input id="${escapeHTML(sid)}" data-msf-key="${escapeHTML(item.filterKey || item.id)}" type="search" class="form-control" placeholder="${escapeHTML(item.placeholder || 'Cari...')}" value="${escapeHTML(item.value || '')}" />
+                </div>
+              `;
+            }
+            const opts = (item.options || []).map((o) =>
+              `<option value="${escapeHTML(o.value)}" ${String(o.value) === String(item.value) ? 'selected' : ''}>${escapeHTML(o.label)}</option>`
+            ).join('');
+            return `
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="${escapeHTML(sid)}">${escapeHTML(item.label)}</label>
+                <select id="${escapeHTML(sid)}" data-msf-key="${escapeHTML(item.filterKey || item.id)}" class="form-control">${opts}</select>
+              </div>
+            `;
+          }).join('');
+
+          openMobileBottomSheet({
+            title,
+            bodyHtml,
+            footerHtml: `
+              <button type="button" class="btn btn-secondary" id="msf-btn-reset">Reset</button>
+              <button type="button" class="btn btn-primary" id="msf-btn-apply">Terapkan</button>
+            `
+          });
+
+          document.getElementById('msf-btn-reset')?.addEventListener('click', () => {
+            closeMobileBottomSheet();
+            onReset();
+          });
+          document.getElementById('msf-btn-apply')?.addEventListener('click', () => {
+            const vals = {};
+            document.querySelectorAll('#mobile-sheet-root [data-msf-key]').forEach((el) => {
+              vals[el.getAttribute('data-msf-key')] = el.value;
+            });
+            closeMobileBottomSheet();
+            onApply(vals);
+          });
+        });
       }
 
       // Reusable: renderTable
@@ -4388,12 +5138,17 @@
             </th>`;
           }).join('');
 
+          const primaryColKey = (columns.find((c) => ['nama', 'bagian', 'kategori'].includes(c.key)) || columns.find((c) => c.key !== 'aksi' && c.key !== 'nik'))?.key || columns[0]?.key;
+          const hasActionCol = columns.some((c) => c.key === 'aksi');
           const trs = pageRows.map((row, idx) => {
             const tds = columns.map((c) => {
               const cellContent = typeof c.render === 'function' ? c.render(row) : escapeHTML(row[c.key] ?? '—');
-              return `<td data-label="${escapeHTML(c.label)}">${cellContent}</td>`;
+              const cls = c.key === 'aksi'
+                ? 'mobile-card-actions-cell'
+                : (c.key === primaryColKey ? 'mobile-card-title-cell' : '');
+              return `<td data-label="${escapeHTML(c.label)}"${cls ? ` class="${cls}"` : ''}>${cellContent}</td>`;
             }).join('');
-            return `<tr data-row-idx="${startIdx + idx}" style="${onRowClick ? 'cursor:pointer;' : ''}">${tds}</tr>`;
+            return `<tr data-row-idx="${startIdx + idx}" class="${hasActionCol ? 'has-card-actions' : ''}" style="${onRowClick ? 'cursor:pointer;' : ''}">${tds}</tr>`;
           }).join('');
 
           bodyHtml = `
@@ -4479,20 +5234,61 @@
 
       // ==================== CHARTS ====================
       const chartRegistry = {};
+      const chartMetaRegistry = {};
 
       function destroyChart(id) {
         if (chartRegistry[id]) {
           chartRegistry[id].destroy();
           delete chartRegistry[id];
         }
+        delete chartMetaRegistry[id];
       }
 
       function destroyAllCharts() {
         Object.keys(chartRegistry).forEach((id) => destroyChart(id));
       }
 
+      function truncateAxisLabel(label, maxLen = 16) {
+        const s = String(label ?? '');
+        return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
+      }
+
+      function applyResponsiveChartBoxHeight(canvasId, type, labelCount = 0) {
+        const canvas = document.getElementById(canvasId);
+        const wrap = canvas?.parentElement;
+        if (!wrap || !wrap.classList.contains('chart-box')) return;
+        if (isMobileViewport()) {
+          if (type === 'barH') {
+            const count = Math.max(1, Number(labelCount) || 1);
+            wrap.style.height = `${count * 30 + 48}px`;
+          } else if (type === 'donut') {
+            wrap.style.height = '220px';
+          } else {
+            wrap.style.height = '240px';
+          }
+        } else {
+          wrap.style.height = '';
+        }
+      }
+
+      function refreshResponsiveCharts(crossBreakpoint = false) {
+        Object.keys(chartMetaRegistry).forEach((canvasId) => {
+          const meta = chartMetaRegistry[canvasId];
+          if (!meta) return;
+          if (crossBreakpoint && meta.isWidget) {
+            mountWidgetChart(canvasId, meta.type, meta.ds, meta.onBarClick);
+          } else {
+            applyResponsiveChartBoxHeight(canvasId, meta.type, meta.labelCount);
+            chartRegistry[canvasId]?.resize();
+          }
+        });
+      }
+
       function createChart(canvasId, config) {
-        destroyChart(canvasId);
+        if (chartRegistry[canvasId]) {
+          chartRegistry[canvasId].destroy();
+          delete chartRegistry[canvasId];
+        }
         const canvas = document.getElementById(canvasId);
         if (!canvas || typeof window.Chart === 'undefined') return null;
         const chart = new window.Chart(canvas.getContext('2d'), config);
@@ -4909,17 +5705,48 @@
           });
         }
 
-        // Mobile horizontal dashboard tabs
+        // Mobile Drawer Footer (Versi Demo + Mode Lihat / Mode Admin + Logout inside hamburger drawer on HP)
+        const mobDrawerFoot = document.getElementById('mobile-drawer-footer');
+        if (mobDrawerFoot) {
+          mobDrawerFoot.innerHTML = `
+            <div class="mobile-drawer-badges">
+              <span class="mobile-drawer-pill"><i data-lucide="sparkles" style="width:12px;height:12px;"></i>Versi Demo</span>
+              ${isAdminLoggedIn
+                ? `<span class="mobile-drawer-pill is-admin"><i data-lucide="shield-check" style="width:12px;height:12px;"></i>Mode Admin</span>`
+                : `<span class="mobile-drawer-pill"><i data-lucide="eye" style="width:12px;height:12px;"></i>Mode Lihat</span>`}
+            </div>
+            ${isAdminLoggedIn
+              ? `<button type="button" class="mobile-drawer-logout-btn" id="drawer-logout-btn"><i data-lucide="log-out" style="width:14px;height:14px;"></i>Keluar dari Mode Admin</button>`
+              : `<a href="#/admin" class="mobile-drawer-logout-btn"><i data-lucide="log-in" style="width:14px;height:14px;"></i>Login Admin</a>`}
+          `;
+          document.getElementById('drawer-logout-btn')?.addEventListener('click', () => {
+            closeMobileSidebar();
+            handleAdminLogout();
+          });
+        }
+
+        // Mobile horizontal dashboard tabs (Sticky + Right Fade + Auto scrollIntoView active tab)
+        const mobTabsWrap = document.getElementById('mobile-dash-tabs-wrap');
         const mobTabs = document.getElementById('mobile-dash-tabs');
+        const isDash = currentRoute === '/dashboard';
+        if (mobTabsWrap) mobTabsWrap.classList.toggle('is-dashboard-route', isDash);
         if (mobTabs) {
-          mobTabs.classList.toggle('is-dashboard-route', currentRoute === '/dashboard');
-          if (currentRoute === '/dashboard') {
+          mobTabs.classList.toggle('is-dashboard-route', isDash);
+          if (isDash) {
             mobTabs.innerHTML = visibleDashMenus.map((m) => `
               <a href="#/dashboard/${escapeHTML(m.id)}" class="mobile-dash-tab ${currentDashMenuId === m.id ? 'active' : ''}">
-                <i data-lucide="${escapeHTML(m.icon || 'bar-chart-2')}" style="width:13px;height:13px;"></i>
-                ${escapeHTML(m.label)}
+                <i data-lucide="${escapeHTML(m.icon || 'bar-chart-2')}" style="width:16px;height:16px;"></i>
+                <span>${escapeHTML(m.label)}</span>
               </a>
             `).join('');
+            if (isMobileViewport()) {
+              window.requestAnimationFrame(() => {
+                const activeTab = mobTabs.querySelector('.mobile-dash-tab.active');
+                if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+                  activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+              });
+            }
           } else {
             mobTabs.innerHTML = '';
           }
@@ -4944,23 +5771,30 @@
           }
         }
 
-        // Topbar right
+        // Topbar right (Desktop unchanged; Mobile shows 1 compact 40x40 icon button only)
         const topRight = document.getElementById('topbar-right');
         if (topRight) {
           if (isAdminLoggedIn) {
             topRight.innerHTML = `
-              <span class="badge badge-outline" title="Aplikasi demo statis dengan data simulasi">Versi Demo</span>
-              <span class="badge badge-mid"><i data-lucide="shield-check" style="width:12px;height:12px;"></i>Mode Admin</span>
-              <button type="button" class="btn btn-secondary btn-xs" id="topbar-logout-btn">
+              <span class="badge badge-outline desktop-topbar-item" title="Aplikasi demo statis dengan data simulasi">Versi Demo</span>
+              <span class="badge badge-mid desktop-topbar-item"><i data-lucide="shield-check" style="width:12px;height:12px;"></i>Mode Admin</span>
+              <button type="button" class="btn btn-secondary btn-xs desktop-topbar-item" id="topbar-logout-btn">
                 <i data-lucide="log-out" style="width:13px;height:13px;"></i> Logout
               </button>
+              <a href="#/admin" class="mobile-topbar-auth-btn is-admin" aria-label="Mode Admin aktif — buka Panel Admin" title="Mode Admin aktif">
+                <i data-lucide="shield-check" style="width:20px;height:20px;"></i>
+                <span class="admin-active-dot" aria-hidden="true"></span>
+              </a>
             `;
             document.getElementById('topbar-logout-btn')?.addEventListener('click', handleAdminLogout);
           } else {
             topRight.innerHTML = `
-              <span class="badge badge-outline" title="Aplikasi demo statis dengan data simulasi">Versi Demo</span>
-              <span class="badge badge-soft"><i data-lucide="eye" style="width:12px;height:12px;"></i>Lihat</span>
-              <a href="#/admin" class="btn btn-primary btn-xs"><i data-lucide="lock" style="width:12px;height:12px;"></i> Login Admin</a>
+              <span class="badge badge-outline desktop-topbar-item" title="Aplikasi demo statis dengan data simulasi">Versi Demo</span>
+              <span class="badge badge-soft desktop-topbar-item"><i data-lucide="eye" style="width:12px;height:12px;"></i>Lihat</span>
+              <a href="#/admin" class="btn btn-primary btn-xs desktop-topbar-item"><i data-lucide="lock" style="width:12px;height:12px;"></i> Login Admin</a>
+              <a href="#/admin" class="mobile-topbar-auth-btn" aria-label="Login Admin" title="Login Admin">
+                <i data-lucide="log-in" style="width:20px;height:20px;"></i>
+              </a>
             `;
           }
         }
@@ -5158,7 +5992,7 @@
 
                   <div class="hero-cta-group">
                     ${!isElDeleted('landing.ctaPrimary') ? `
-                      <span class="hero-cta-item deletable-wrap">
+                      <span class="hero-cta-item hero-cta-primary deletable-wrap">
                         ${renderTrashButton('landing.ctaPrimary', `tombol '${getContent('landing.hero.ctaPrimary', 'Buka Dashboard')}'`, 'trash-xs')}
                         <a href="#/dashboard/ringkasan" class="btn btn-primary">
                           <span data-edit="landing.hero.ctaPrimary">${escapeHTML(getContent('landing.hero.ctaPrimary', 'Buka Dashboard'))}</span>
@@ -5167,7 +6001,7 @@
                       </span>
                     ` : ''}
                     ${!isElDeleted('landing.ctaSecondary') ? `
-                      <span class="hero-cta-item deletable-wrap">
+                      <span class="hero-cta-item hero-cta-secondary deletable-wrap">
                         ${renderTrashButton('landing.ctaSecondary', `tombol '${getContent('landing.hero.ctaSecondary', 'Lihat Rekrutmen')}'`, 'trash-xs')}
                         <a href="#/rekrutmen" class="btn btn-secondary">
                           <span data-edit="landing.hero.ctaSecondary">${escapeHTML(getContent('landing.hero.ctaSecondary', 'Lihat Rekrutmen'))}</span>
@@ -5961,15 +6795,17 @@
           bodyHtml = `<div class="chart-box ${hCls}"><canvas id="${escapeHTML(canvasId)}"></canvas></div>${extraFooter}`;
         }
 
+        const isRedundantKpiDesc = widget.type === 'kpi' && descText && ds.kpi?.meta && descText.trim().toLowerCase() === String(ds.kpi.meta).trim().toLowerCase();
+
         return `
-          <article class="widget-card ${sizeCls} ${isNoteBlue ? 'widget-note-blue' : ''} ${isSafetyHero ? 'widget-safety-hero' : ''}" data-widget-id="${escapeHTML(widget.id)}">
+          <article class="widget-card widget-type-${escapeHTML(widget.type)} ${sizeCls} ${isNoteBlue ? 'widget-note-blue' : ''} ${isSafetyHero ? 'widget-safety-hero' : ''}" data-widget-id="${escapeHTML(widget.id)}">
             <div class="widget-header">
               <div class="widget-title-group">
                 <div class="widget-title-row">
                   ${titleIconHtml}
                   <h3 class="widget-title" data-widget-edit-field="title" data-wid="${escapeHTML(widget.id)}">${escapeHTML(widget.title)}</h3>
                 </div>
-                ${descText ? `<p class="widget-desc" data-widget-edit-field="description" data-wid="${escapeHTML(widget.id)}">${escapeHTML(descText)}</p>` : ''}
+                ${descText ? `<p class="widget-desc ${isRedundantKpiDesc ? 'mobile-desc-redundant' : ''}" data-widget-edit-field="description" data-wid="${escapeHTML(widget.id)}">${escapeHTML(descText)}</p>` : ''}
                 ${badges.length ? `<div class="widget-badges">${badges.join('')}</div>` : ''}
               </div>
               ${adminActionsHtml}
@@ -5991,6 +6827,7 @@
           const canvasEl = document.getElementById(canvasId);
           const wrap = canvasEl?.parentElement;
           if (wrap) {
+            wrap.style.height = '';
             wrap.innerHTML = `<div class="empty-state" style="padding:28px 12px;"><div class="empty-state-icon" style="width:40px;height:40px;"><i data-lucide="bar-chart-2" style="width:18px;height:18px;"></i></div><div style="font-size:12px;font-weight:700;color:var(--blue-900);">Tidak ada data sesuai filter</div></div>`;
             refreshIcons();
           }
@@ -6000,6 +6837,10 @@
         const isStacked = type === 'stacked';
         const isLine = type === 'line';
         const chartType = isLine ? 'line' : (isDonut ? 'doughnut' : 'bar');
+        const mobile = isMobileViewport();
+
+        // Mobile dynamic chart container height (desktop height stays 100% unchanged)
+        applyResponsiveChartBoxHeight(canvasId, type, labels.length);
 
         const datasets = (ds.series || []).map((s, idx) => {
           if (isDonut) {
@@ -6024,7 +6865,7 @@
               pointBackgroundColor: '#FFFFFF',
               pointBorderColor: col,
               pointBorderWidth: 2,
-              pointRadius: 4
+              pointRadius: mobile ? 3 : 4
             };
           }
           return {
@@ -6034,26 +6875,101 @@
               ? (s.colors || ds.labels.map((_, i) => BLUE_SERIES_12[i % BLUE_SERIES_12.length]))
               : (s.color || BLUE_SERIES_12[idx % BLUE_SERIES_12.length]),
             borderRadius: isStacked ? 3 : 6,
-            maxBarThickness: isH ? 24 : 32
+            maxBarThickness: isH ? (mobile ? 18 : 24) : (mobile ? 24 : 32)
           };
         });
 
-        const opts = commonChartOptions(
-          isDonut
-            ? { cutout: '62%', plugins: { ...commonChartOptions().plugins, legend: { position: 'bottom', labels: { color: CHART_TICK_COLOR, font: CHART_FONT, usePointStyle: true } } } }
-            : {
-                indexAxis: isH ? 'y' : 'x',
-                onClick: onBarClick || undefined,
-                onHover: onBarClick ? (evt, els) => { if (evt.native?.target) evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; } : undefined,
-                plugins: { ...commonChartOptions().plugins, legend: { display: datasets.length > 1 && datasets.length <= 6 } },
-                scales: {
-                  x: { stacked: isStacked, beginAtZero: isH, grid: { display: isH, color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT, precision: 0 } },
-                  y: { stacked: isStacked, beginAtZero: !isH, grid: { display: !isH, color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: { ...CHART_FONT, size: 10 }, precision: 0 } }
-                }
-              }
-        );
+        const basePlugins = commonChartOptions().plugins;
+        const mobileTickFont = { family: "'Manrope', sans-serif", size: 11, weight: '600' };
+        const fullLabelTooltip = {
+          ...basePlugins.tooltip,
+          callbacks: {
+            title: (items) => {
+              if (!items || !items.length) return '';
+              const idx = items[0].dataIndex;
+              return labels[idx] !== undefined ? String(labels[idx]) : (items[0].label || '');
+            }
+          }
+        };
 
-        createChart(canvasId, { type: chartType, data: { labels: ds.labels || [], datasets }, options: opts });
+        const opts = mobile
+          ? commonChartOptions(
+              isDonut
+                ? {
+                    cutout: '62%',
+                    layout: { padding: { top: 0, right: 0, bottom: 0, left: 0 } },
+                    plugins: {
+                      ...basePlugins,
+                      tooltip: fullLabelTooltip,
+                      legend: {
+                        position: 'bottom',
+                        labels: { color: CHART_TICK_COLOR, font: mobileTickFont, usePointStyle: true, boxWidth: 10, padding: 8 }
+                      }
+                    }
+                  }
+                : {
+                    indexAxis: isH ? 'y' : 'x',
+                    layout: { padding: { top: 0, right: 6, bottom: 0, left: 0 } },
+                    onClick: onBarClick || undefined,
+                    onHover: onBarClick ? (evt, els) => { if (evt.native?.target) evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; } : undefined,
+                    plugins: {
+                      ...basePlugins,
+                      tooltip: fullLabelTooltip,
+                      legend: {
+                        display: datasets.length > 1 && datasets.length <= 6,
+                        position: 'bottom',
+                        labels: { color: CHART_TICK_COLOR, font: mobileTickFont, usePointStyle: true, boxWidth: 10, padding: 8 }
+                      }
+                    },
+                    scales: {
+                      x: {
+                        stacked: isStacked,
+                        beginAtZero: isH,
+                        grid: { display: isH, color: CHART_GRID_COLOR },
+                        ticks: isH
+                          ? { color: CHART_TICK_COLOR, font: mobileTickFont, precision: 0, maxTicksLimit: 5 }
+                          : {
+                              color: CHART_TICK_COLOR,
+                              font: mobileTickFont,
+                              maxTicksLimit: 6,
+                              maxRotation: 35,
+                              callback: function (value) { return truncateAxisLabel(this.getLabelForValue(value), 16); }
+                            }
+                      },
+                      y: {
+                        stacked: isStacked,
+                        beginAtZero: !isH,
+                        grid: { display: !isH, color: CHART_GRID_COLOR },
+                        ticks: isH
+                          ? {
+                              color: CHART_TICK_COLOR,
+                              font: mobileTickFont,
+                              autoSkip: false,
+                              callback: function (value) { return truncateAxisLabel(this.getLabelForValue(value), 16); }
+                            }
+                          : { color: CHART_TICK_COLOR, font: mobileTickFont, precision: 0, maxTicksLimit: 5 }
+                      }
+                    }
+                  }
+            )
+          : commonChartOptions(
+              isDonut
+                ? { cutout: '62%', plugins: { ...basePlugins, legend: { position: 'bottom', labels: { color: CHART_TICK_COLOR, font: CHART_FONT, usePointStyle: true } } } }
+                : {
+                    indexAxis: isH ? 'y' : 'x',
+                    onClick: onBarClick || undefined,
+                    onHover: onBarClick ? (evt, els) => { if (evt.native?.target) evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; } : undefined,
+                    plugins: { ...basePlugins, legend: { display: datasets.length > 1 && datasets.length <= 6 } },
+                    scales: {
+                      x: { stacked: isStacked, beginAtZero: isH, grid: { display: isH, color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT, precision: 0 } },
+                      y: { stacked: isStacked, beginAtZero: !isH, grid: { display: !isH, color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: { ...CHART_FONT, size: 10 }, precision: 0 } }
+                    }
+                  }
+            );
+
+        const chart = createChart(canvasId, { type: chartType, data: { labels, datasets }, options: opts });
+        chartMetaRegistry[canvasId] = { isWidget: true, type, ds, onBarClick, labelCount: labels.length };
+        if (chart && mobile) chart.resize();
       }
 
       function mountWidgets(widgets, filters = dashboardFilters) {
@@ -6245,15 +7161,16 @@
         }
 
         const activeYear = getActiveYear();
+        const dashFilterItems = [
+          { id: 'dash-filter-bulan', filterKey: 'bulan', label: `Bulan (${activeYear})`, value: dashboardFilters.bulan, options: [{ value: 'all', label: 'Semua Bulan' }, ...BULAN_FULL.map((nm, i) => ({ value: String(i + 1), label: `${nm} ${activeYear}` }))] },
+          { id: 'dash-filter-leader', filterKey: 'leaderId', label: 'Leader (PIC)', value: dashboardFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
+          { id: 'dash-filter-area', filterKey: 'area', label: 'Area', value: dashboardFilters.area, options: [{ value: 'all', label: 'Semua Area' }, ...getAllAreas().map((a) => ({ value: a, label: a }))] },
+          { id: 'dash-filter-produk', filterKey: 'produk', label: 'Produk', value: dashboardFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] }
+        ];
         const globalFilterHtml = renderFilterBar({
           id: 'dashboard-filter-bar',
           resetBtnId: 'dash-filter-reset',
-          items: [
-            { id: 'dash-filter-bulan', label: `Bulan (${activeYear})`, value: dashboardFilters.bulan, options: [{ value: 'all', label: 'Semua Bulan' }, ...BULAN_FULL.map((nm, i) => ({ value: String(i + 1), label: `${nm} ${activeYear}` }))] },
-            { id: 'dash-filter-leader', label: 'Leader (PIC)', value: dashboardFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
-            { id: 'dash-filter-area', label: 'Area', value: dashboardFilters.area, options: [{ value: 'all', label: 'Semua Area' }, ...getAllAreas().map((a) => ({ value: a, label: a }))] },
-            { id: 'dash-filter-produk', label: 'Produk', value: dashboardFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] }
-          ]
+          items: dashFilterItems
         });
 
         const menuActionBarHtml = `
@@ -6291,11 +7208,23 @@
         bindF('dash-filter-leader', 'leaderId');
         bindF('dash-filter-area', 'area');
         bindF('dash-filter-produk', 'produk');
-        document.getElementById('dash-filter-reset')?.addEventListener('click', () => {
+        const resetDashFilters = () => {
           dashboardFilters = { bulan: 'all', leaderId: 'all', area: 'all', produk: 'all' };
           dashboardRecTableState.bulan = 'all';
           renderDashboardMenuView();
           applyEditModeHooks();
+        };
+        document.getElementById('dash-filter-reset')?.addEventListener('click', resetDashFilters);
+        bindMobileFilterSheet({
+          barId: 'dashboard-filter-bar',
+          title: 'Filter Dashboard',
+          items: dashFilterItems,
+          onApply: (vals) => {
+            dashboardFilters = { ...dashboardFilters, ...vals };
+            renderDashboardMenuView();
+            applyEditModeHooks();
+          },
+          onReset: resetDashFilters
         });
         document.getElementById('btn-open-chart-builder')?.addEventListener('click', () => openChartBuilderModal(null, menuId));
         document.getElementById('btn-quick-add-bagian')?.addEventListener('click', () => openBagianFormModal(null));
@@ -7195,17 +8124,18 @@
           return true;
         });
 
+        const empFilterItems = [
+          { id: 'emp-filter-bagian', filterKey: 'bagianId', label: 'Bagian (12)', value: karyawanFilters.bagianId, options: [{ value: 'all', label: 'Semua Bagian' }, ...appState.data.bagian.map((b) => ({ value: b.id, label: b.nama }))] },
+          { id: 'emp-filter-produk', filterKey: 'produk', label: 'Produk', value: karyawanFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] },
+          { id: 'emp-filter-leader', filterKey: 'leaderId', label: 'Leader (PIC)', value: karyawanFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
+          { id: 'emp-filter-status', filterKey: 'status', label: 'Status', value: karyawanFilters.status, options: [{ value: 'all', label: 'Semua Status' }, { value: 'Aktif', label: 'Aktif' }, { value: 'Training', label: 'Training' }, { value: 'Nonaktif', label: 'Nonaktif' }] },
+          { id: 'emp-filter-training', filterKey: 'trainingStatus', label: 'Training', value: karyawanFilters.trainingStatus, options: [{ value: 'all', label: 'Semua Training' }, { value: 'Sudah', label: 'Sudah' }, { value: 'Belum', label: 'Belum' }, { value: 'Kedaluwarsa', label: 'Kedaluwarsa' }] }
+        ];
         sec.innerHTML = `
           ${renderFilterBar({
             id: 'karyawan-filter-bar',
             resetBtnId: 'emp-filter-reset',
-            items: [
-              { id: 'emp-filter-bagian', label: 'Bagian (12)', value: karyawanFilters.bagianId, options: [{ value: 'all', label: 'Semua Bagian' }, ...appState.data.bagian.map((b) => ({ value: b.id, label: b.nama }))] },
-              { id: 'emp-filter-produk', label: 'Produk', value: karyawanFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] },
-              { id: 'emp-filter-leader', label: 'Leader (PIC)', value: karyawanFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
-              { id: 'emp-filter-status', label: 'Status', value: karyawanFilters.status, options: [{ value: 'all', label: 'Semua Status' }, { value: 'Aktif', label: 'Aktif' }, { value: 'Training', label: 'Training' }, { value: 'Nonaktif', label: 'Nonaktif' }] },
-              { id: 'emp-filter-training', label: 'Training', value: karyawanFilters.trainingStatus, options: [{ value: 'all', label: 'Semua Training' }, { value: 'Sudah', label: 'Sudah' }, { value: 'Belum', label: 'Belum' }, { value: 'Kedaluwarsa', label: 'Kedaluwarsa' }] }
-            ]
+            items: empFilterItems
           })}
           <div class="card">
             <div class="card-header">
@@ -7229,10 +8159,22 @@
         bind('emp-filter-leader', 'leaderId');
         bind('emp-filter-status', 'status');
         bind('emp-filter-training', 'trainingStatus');
-        document.getElementById('emp-filter-reset')?.addEventListener('click', () => {
+        const resetEmpFilters = () => {
           karyawanFilters = { bagianId: 'all', leaderId: 'all', status: 'all', trainingStatus: 'all', produk: 'all' };
           karyawanTableState = { page: 1, pageSize: 10, sortKey: 'nama', sortDir: 'asc', search: '' };
           renderKaryawanPage();
+        };
+        document.getElementById('emp-filter-reset')?.addEventListener('click', resetEmpFilters);
+        bindMobileFilterSheet({
+          barId: 'karyawan-filter-bar',
+          title: 'Filter Karyawan',
+          items: empFilterItems,
+          onApply: (vals) => {
+            karyawanFilters = { ...karyawanFilters, ...vals };
+            karyawanTableState.page = 1;
+            renderKaryawanPage();
+          },
+          onReset: resetEmpFilters
         });
         document.getElementById('emp-quick-add')?.addEventListener('click', () => openKaryawanFormModal(null));
 
@@ -7309,16 +8251,17 @@
           list: filtered.filter((r) => parseInt((r.tanggalMasuk || '').split('-')[1], 10) === idx + 1).sort((a, b) => a.tanggalMasuk.localeCompare(b.tanggalMasuk))
         }));
 
+        const recFilterItems = [
+          { id: 'rec-filter-search', filterKey: 'search', type: 'search', label: 'Pencarian', placeholder: 'Cari nama, bagian, atau leader...', value: rekrutmenFilters.search },
+          { id: 'rec-filter-leader', filterKey: 'leaderId', label: 'Leader', value: rekrutmenFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
+          { id: 'rec-filter-area', filterKey: 'area', label: 'Area', value: rekrutmenFilters.area, options: [{ value: 'all', label: 'Semua Area' }, ...getAllAreas().map((a) => ({ value: a, label: a }))] },
+          { id: 'rec-filter-produk', filterKey: 'produk', label: 'Produk', value: rekrutmenFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] }
+        ];
         sec.innerHTML = `
           ${renderFilterBar({
             id: 'rec-filter-bar',
             resetBtnId: 'rec-filter-reset',
-            items: [
-              { id: 'rec-filter-search', type: 'search', label: 'Pencarian', placeholder: 'Cari nama, bagian, atau leader...', value: rekrutmenFilters.search },
-              { id: 'rec-filter-leader', label: 'Leader', value: rekrutmenFilters.leaderId, options: [{ value: 'all', label: 'Semua Leader' }, ...appState.data.leaders.map((l) => ({ value: l.id, label: l.nama }))] },
-              { id: 'rec-filter-area', label: 'Area', value: rekrutmenFilters.area, options: [{ value: 'all', label: 'Semua Area' }, ...getAllAreas().map((a) => ({ value: a, label: a }))] },
-              { id: 'rec-filter-produk', label: 'Produk', value: rekrutmenFilters.produk, options: [{ value: 'all', label: 'Semua Produk' }, { value: 'Frame', label: 'Frame' }, { value: 'Fuel Tank', label: 'Fuel Tank' }] }
-            ]
+            items: recFilterItems
           })}
           ${renderChartCard({
             titleFallback: `Grafik Tren Rekrutmen ${getActiveYear()}`,
@@ -7362,22 +8305,33 @@
         document.getElementById('rec-filter-leader')?.addEventListener('change', (e) => { rekrutmenFilters.leaderId = e.target.value; renderRekrutmenPage(); });
         document.getElementById('rec-filter-area')?.addEventListener('change', (e) => { rekrutmenFilters.area = e.target.value; renderRekrutmenPage(); });
         document.getElementById('rec-filter-produk')?.addEventListener('change', (e) => { rekrutmenFilters.produk = e.target.value; renderRekrutmenPage(); });
-        document.getElementById('rec-filter-reset')?.addEventListener('click', () => { rekrutmenFilters = { search: '', leaderId: 'all', area: 'all', produk: 'all' }; renderRekrutmenPage(); });
+        const resetRecFilters = () => { rekrutmenFilters = { search: '', leaderId: 'all', area: 'all', produk: 'all' }; renderRekrutmenPage(); };
+        document.getElementById('rec-filter-reset')?.addEventListener('click', resetRecFilters);
+        bindMobileFilterSheet({
+          barId: 'rec-filter-bar',
+          title: 'Filter Rekrutmen',
+          items: recFilterItems,
+          onApply: (vals) => { rekrutmenFilters = { ...rekrutmenFilters, ...vals }; renderRekrutmenPage(); },
+          onReset: resetRecFilters
+        });
 
-        createChart('chart-rekrutmen-trend', {
+        applyResponsiveChartBoxHeight('chart-rekrutmen-trend', 'line', BULAN_LABELS.length);
+        const recChart = createChart('chart-rekrutmen-trend', {
           type: 'line',
           data: {
             labels: BULAN_LABELS,
-            datasets: [{ label: 'Karyawan Baru', data: monthGroups.map((g) => g.list.length), borderColor: '#0B3D91', backgroundColor: 'rgba(30,91,216,0.16)', borderWidth: 2.5, fill: true, tension: 0.32, pointBackgroundColor: '#FFFFFF', pointBorderColor: '#0B3D91', pointRadius: 4 }]
+            datasets: [{ label: 'Karyawan Baru', data: monthGroups.map((g) => g.list.length), borderColor: '#0B3D91', backgroundColor: 'rgba(30,91,216,0.16)', borderWidth: 2.5, fill: true, tension: 0.32, pointBackgroundColor: '#FFFFFF', pointBorderColor: '#0B3D91', pointRadius: isMobileViewport() ? 3 : 4 }]
           },
           options: commonChartOptions({
             plugins: { ...commonChartOptions().plugins, legend: { display: false } },
             scales: {
-              x: { grid: { display: false }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT } },
-              y: { beginAtZero: true, grid: { color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT, precision: 0 } }
+              x: { grid: { display: false }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT, maxTicksLimit: isMobileViewport() ? 6 : 12 } },
+              y: { beginAtZero: true, grid: { color: CHART_GRID_COLOR }, ticks: { color: CHART_TICK_COLOR, font: CHART_FONT, precision: 0, maxTicksLimit: isMobileViewport() ? 5 : 8 } }
             }
           })
         });
+        chartMetaRegistry['chart-rekrutmen-trend'] = { isWidget: false, type: 'line', labelCount: BULAN_LABELS.length };
+        if (recChart && isMobileViewport()) recChart.resize();
       }
 
       // ==================== UNIFORM WIDGET EDITORS, SETTINGS, DELETE & CHART BUILDER v4 ====================
@@ -10062,10 +11016,112 @@
       // ==================== EDIT MODE & TOOLBAR (PERUBAHAN 3C & 7 — NO RESET!) ====================
       let isToolbarCollapsed = false;
 
+      function openMobileAdminSheet() {
+        const undoTooltip = undoStack.length ? `Urungkan: ${undoStack[undoStack.length - 1].label}` : 'Tidak ada aksi untuk diurungkan';
+        const redoTooltip = redoStack.length ? `Ulangi: ${redoStack[redoStack.length - 1].label}` : 'Tidak ada aksi untuk diulangi';
+
+        const jumpRowHtml = isEditMode ? `
+          <div style="margin-top:4px;padding-top:10px;border-top:1px solid var(--blue-700-12);">
+            <div style="font-size:11px;font-weight:700;color:var(--blue-900-70);margin-bottom:6px;">Lompat Halaman (Mode Edit)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-xs" data-msb-jump="/">Beranda</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-msb-jump="/dashboard">Dashboard</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-msb-jump="/karyawan">Karyawan</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-msb-jump="/rekrutmen">Rekrutmen</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-msb-jump="/admin">Admin</button>
+            </div>
+          </div>
+        ` : '';
+
+        openMobileBottomSheet({
+          title: `Toolbar Admin ${isEditMode ? '· Edit Aktif' : ''}`,
+          bodyHtml: `
+            <div class="mobile-sheet-action-grid">
+              <button type="button" class="mobile-sheet-action-btn ${isEditMode ? 'is-active' : ''}" id="msb-toggle-edit">
+                <i data-lucide="pencil" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Mode Edit: ${isEditMode ? 'ON' : 'OFF'}</span>
+              </button>
+              <button type="button" class="mobile-sheet-action-btn" id="msb-save">
+                <i data-lucide="save" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Simpan ${hasUnsavedChanges ? '●' : ''}</span>
+              </button>
+              <button type="button" class="mobile-sheet-action-btn" id="msb-undo" ${undoStack.length === 0 ? 'disabled' : ''} title="${escapeHTML(undoTooltip)}">
+                <i data-lucide="undo-2" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Urungkan (${undoStack.length})</span>
+              </button>
+              <button type="button" class="mobile-sheet-action-btn" id="msb-redo" ${redoStack.length === 0 ? 'disabled' : ''} title="${escapeHTML(redoTooltip)}">
+                <i data-lucide="redo-2" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Ulangi (${redoStack.length})</span>
+              </button>
+              <button type="button" class="mobile-sheet-action-btn" id="msb-export-json">
+                <i data-lucide="download" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" class="mobile-sheet-action-btn" id="msb-import-json">
+                <i data-lucide="upload" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span>Import JSON</span>
+              </button>
+            </div>
+            ${jumpRowHtml}
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-secondary" id="msb-logout"><i data-lucide="log-out" style="width:15px;height:15px;"></i> Logout Admin</button>
+            <button type="button" class="btn btn-primary" id="msb-done">Tutup</button>
+          `
+        });
+
+        document.getElementById('msb-done')?.addEventListener('click', closeMobileBottomSheet);
+        document.getElementById('msb-toggle-edit')?.addEventListener('click', () => {
+          isEditMode = !isEditMode;
+          document.body.classList.toggle('edit-mode', isEditMode);
+          closeMobileBottomSheet();
+          renderAdminToolbar();
+          applyEditModeHooks();
+          showToast(isEditMode ? 'Mode Edit AKTIF. Tap teks untuk edit inline atau tap gambar.' : 'Mode Edit dimatikan.', 'default');
+        });
+        document.getElementById('msb-save')?.addEventListener('click', () => {
+          closeMobileBottomSheet();
+          saveState({ notify: 'Seluruh perubahan disimpan & disinkronkan realtime!' });
+        });
+        document.getElementById('msb-undo')?.addEventListener('click', () => { closeMobileBottomSheet(); performUndo(); });
+        document.getElementById('msb-redo')?.addEventListener('click', () => { closeMobileBottomSheet(); performRedo(); });
+        document.getElementById('msb-export-json')?.addEventListener('click', () => {
+          closeMobileBottomSheet();
+          exportToJSON(`backup-safety-bonding-${getCurrentMonthKey()}.json`, appState);
+        });
+        document.getElementById('msb-import-json')?.addEventListener('click', () => {
+          closeMobileBottomSheet();
+          const inp = document.getElementById('import-backup-input');
+          inp.value = '';
+          inp.click();
+        });
+        document.getElementById('msb-logout')?.addEventListener('click', () => {
+          closeMobileBottomSheet();
+          handleAdminLogout();
+        });
+        document.querySelectorAll('#mobile-sheet-root [data-msb-jump]').forEach((b) => b.addEventListener('click', () => {
+          closeMobileBottomSheet();
+          navigateTo(b.getAttribute('data-msb-jump'), true);
+        }));
+      }
+
       function renderAdminToolbar() {
         const bar = document.getElementById('admin-toolbar');
+        const fab = document.getElementById('mobile-admin-fab');
         if (!bar) return;
-        if (!isAdminLoggedIn) { bar.classList.add('hidden'); return; }
+        if (!isAdminLoggedIn) {
+          bar.classList.add('hidden');
+          fab?.classList.add('hidden');
+          return;
+        }
+
+        // Mobile 52px floating FAB (hidden on desktop via CSS)
+        if (fab) {
+          fab.classList.remove('hidden');
+          fab.classList.toggle('edit-on', isEditMode);
+          fab.innerHTML = `<i data-lucide="${isEditMode ? 'pencil' : 'shield-check'}" style="width:22px;height:22px;"></i>${(isEditMode || hasUnsavedChanges) ? '<span class="fab-dot" aria-hidden="true"></span>' : ''}`;
+          fab.onclick = openMobileAdminSheet;
+        }
 
         bar.classList.remove('hidden');
         bar.classList.toggle('collapsed', isToolbarCollapsed);
@@ -10495,6 +11551,11 @@
         });
 
         document.addEventListener('keydown', (e) => {
+          const msr = document.getElementById('mobile-sheet-root');
+          if (e.key === 'Escape' && msr && !msr.classList.contains('hidden')) {
+            closeMobileBottomSheet();
+            return;
+          }
           const mr = document.getElementById('modal-root');
           const modalOpen = mr && !mr.classList.contains('hidden');
           if (e.key === 'Escape' && modalOpen) {
@@ -10563,6 +11624,25 @@
           if (file) handleBackupImportFile(file);
           e.target.value = '';
         });
+
+        // Responsive Chart.js height & breakpoint sync (<= 640px mobile vs > 640px desktop)
+        const handleBreakpointChange = () => {
+          if (!isMobileViewport()) closeMobileBottomSheet();
+          refreshResponsiveCharts(true);
+        };
+        if (typeof MOBILE_MQ.addEventListener === 'function') {
+          MOBILE_MQ.addEventListener('change', handleBreakpointChange);
+        } else if (typeof MOBILE_MQ.addListener === 'function') {
+          MOBILE_MQ.addListener(handleBreakpointChange);
+        }
+        let orientTimer = null;
+        const scheduleMobileChartResize = () => {
+          if (!isMobileViewport()) return;
+          if (orientTimer) window.clearTimeout(orientTimer);
+          orientTimer = window.setTimeout(() => refreshResponsiveCharts(false), 120);
+        };
+        window.addEventListener('orientationchange', scheduleMobileChartResize);
+        window.addEventListener('resize', scheduleMobileChartResize, { passive: true });
       }
 
       function initApp() {
